@@ -35,11 +35,19 @@ pipeline {
                 }
             }
         }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Build, tests and SonarQube analysis completed successfully!'
+            echo 'Build, tests, SonarQube analysis and Quality Gate completed successfully!'
         }
 
         failure {
