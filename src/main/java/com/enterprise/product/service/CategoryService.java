@@ -5,9 +5,12 @@ import com.enterprise.product.dto.CategoryRequest;
 import com.enterprise.product.dto.CategoryResponse;
 import com.enterprise.product.entity.Category;
 import com.enterprise.product.repository.CategoryRepository;
+import com.enterprise.product.repository.ProductRepository;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -16,9 +19,13 @@ import java.util.List;
 public class CategoryService {
 
     private final CategoryRepository repository;
+    private final ProductRepository productRepository;
 
-    public CategoryService(CategoryRepository repository) {
+    public CategoryService(
+            CategoryRepository repository,
+            ProductRepository productRepository) {
         this.repository = repository;
+        this.productRepository = productRepository;
     }
 
     public CategoryResponse create(CategoryRequest request) {
@@ -92,6 +99,13 @@ public class CategoryService {
                         "Category not found: " + id
                     )
                 );
+
+        if (productRepository.existsByCategory_Id(id)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Cannot delete category because products are associated with it"
+            );
+        }
 
         repository.delete(category);
     }
