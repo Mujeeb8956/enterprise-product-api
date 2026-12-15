@@ -13,11 +13,19 @@ pipeline {
             }
         }
 
-        stage('Build and Test') {
+        stage('Build, Test and SonarQube Analysis') {
             steps {
                 sh 'java -version'
                 sh 'mvn -version'
-                sh 'mvn -B clean verify'
+
+                withSonarQubeEnv('SonarQube') {
+                    sh '''
+                        mvn -B clean verify \
+                        org.sonarsource.scanner.maven:sonar-maven-plugin:5.2.0.4988:sonar \
+                        -Dsonar.projectKey=enterprise-product-api \
+                        -Dsonar.projectName="Enterprise Product API"
+                    '''
+                }
             }
 
             post {
@@ -31,11 +39,11 @@ pipeline {
 
     post {
         success {
-            echo 'CI Pipeline completed successfully!'
+            echo 'Build, tests and SonarQube analysis completed successfully!'
         }
 
         failure {
-            echo 'CI Pipeline failed. Check the console output.'
+            echo 'Pipeline failed. Check the console output.'
         }
     }
 }
