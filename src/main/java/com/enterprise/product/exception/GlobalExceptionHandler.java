@@ -7,20 +7,29 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, Object>> handleNotFound(
+    public ResponseEntity<Map<String, Object>> handleIllegalArgument(
             IllegalArgumentException ex) {
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+        String message = ex.getMessage();
+
+        HttpStatus status = message != null
+                && (message.startsWith("Product not found:")
+                || message.startsWith("Category not found:"))
+                ? HttpStatus.NOT_FOUND
+                : HttpStatus.BAD_REQUEST;
+
+        return ResponseEntity.status(status)
                 .body(Map.of(
                     "timestamp", LocalDateTime.now(),
-                    "status", 404,
-                    "error", ex.getMessage()
+                    "status", status.value(),
+                    "error", message
                 ));
     }
 
@@ -28,7 +37,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleValidation(
             MethodArgumentNotValidException ex) {
 
-        Map<String, String> errors = new java.util.HashMap<>();
+        Map<String, String> errors = new HashMap<>();
 
         ex.getBindingResult().getFieldErrors()
                 .forEach(error ->
