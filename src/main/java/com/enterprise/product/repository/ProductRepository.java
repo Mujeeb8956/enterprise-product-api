@@ -2,10 +2,13 @@
 package com.enterprise.product.repository;
 
 import com.enterprise.product.entity.Product;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 public interface ProductRepository
-        extends JpaRepository<Product, Long> {
-boolean existsByCategory_Id(Long categoryId);           
+        extends JpaRepository<Product, Long>,
+                JpaSpecificationExecutor<Product> {
 
+    boolean existsByCategory_Id(Long categoryId);
 }
