@@ -1,0 +1,38 @@
+
+### API 1 - Get All Products
+GET http://localhost:8080/api/products
+
+
+### API 2 - Create Product
+POST http://localhost:8080/api/products
+Content-Type: application/json
+
+{
+  "name": "Dell Latitude Laptop",
+  "description": "Enterprise Business Laptop",
+  "price": 75000.00,
+  "quantity": 10
+}
+
+
+### API 3 - Get Product By ID
+GET http://localhost:8080/api/products/1
+
+
+### API 4 - Update Product
+PUT http://localhost:8080/api/products/1
+Content-Type: application/json
+
+{
+  "name": "Dell Latitude 5450",
+  "description": "Updated Enterprise Business Laptop",
+  "price": 85000.00,
+  "quantity": 15
+}
+
+
+### API 5 - Delete Product
+DELETE http://localhost:8080/api/products/1
+
+### API 6 - Prometheus metrics
+GET http://localhost:8080/actuator/prometheus
