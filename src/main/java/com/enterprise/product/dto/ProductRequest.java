@@ -20,6 +20,10 @@ public record ProductRequest(
 
     @NotNull(message = "Quantity is required")
     @Min(0)
-    Integer quantity
+    Integer quantity,
+
+    @NotNull(message = "Category ID is required")
+    Long categoryId
+
 
 ) {}

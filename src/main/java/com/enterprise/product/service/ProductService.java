@@ -4,7 +4,9 @@ package com.enterprise.product.service;
 import com.enterprise.product.dto.ProductRequest;
 import com.enterprise.product.dto.ProductResponse;
 import com.enterprise.product.entity.Product;
+import com.enterprise.product.entity.Category;
 import com.enterprise.product.repository.ProductRepository;
+import com.enterprise.product.repository.CategoryRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,9 +18,13 @@ import java.util.List;
 public class ProductService {
 
     private final ProductRepository repository;
+    private final CategoryRepository categoryRepository;
 
-    public ProductService(ProductRepository repository) {
+    public ProductService(
+            ProductRepository repository,
+            CategoryRepository categoryRepository) {
         this.repository = repository;
+        this.categoryRepository = categoryRepository;
     }
 
     public ProductResponse create(ProductRequest request) {
@@ -29,6 +35,7 @@ public class ProductService {
         product.setDescription(request.description());
         product.setPrice(request.price());
         product.setQuantity(request.quantity());
+        product.setCategory(findCategory(request.categoryId()));
 
         return toResponse(repository.save(product));
     }
@@ -70,6 +77,7 @@ public class ProductService {
         product.setDescription(request.description());
         product.setPrice(request.price());
         product.setQuantity(request.quantity());
+        product.setCategory(findCategory(request.categoryId()));
 
         return toResponse(repository.save(product));
     }
@@ -85,6 +93,16 @@ public class ProductService {
         repository.deleteById(id);
     }
 
+    private Category findCategory(Long categoryId) {
+
+        return categoryRepository.findById(categoryId)
+                .orElseThrow(() ->
+                    new IllegalArgumentException(
+                        "Category not found: " + categoryId
+                    )
+                );
+    }
+
     private ProductResponse toResponse(Product product) {
 
         return new ProductResponse(
@@ -93,6 +111,8 @@ public class ProductService {
             product.getDescription(),
             product.getPrice(),
             product.getQuantity(),
+            product.getCategory().getId(),
+            product.getCategory().getName(),
             product.getCreatedAt(),
             product.getUpdatedAt()
         );
