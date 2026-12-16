@@ -43,11 +43,25 @@ pipeline {
                 }
             }
         }
+
+        stage('Trivy Filesystem Security Scan') {
+            steps {
+                sh '''
+                    trivy --config "" \
+                    --cache-dir /var/cache/trivy \
+                    fs \
+                    --scanners vuln,secret \
+                    --severity HIGH,CRITICAL \
+                    --no-progress \
+                    --skip-version-check .
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'Build, tests, SonarQube analysis and Quality Gate completed successfully!'
+            echo 'Build, tests, SonarQube analysis, Quality Gate and Trivy scan completed successfully!'
         }
 
         failure {
