@@ -84,11 +84,43 @@ pipeline {
                 '''
             }
         }
+
+        stage('Push Docker Image to Amazon ECR') {
+            environment {
+                AWS_REGION = 'ap-southeast-2'
+                AWS_ACCOUNT_ID = '362457597883'
+                ECR_REPOSITORY = 'enterprise-product-api'
+                AWS_PROFILE = 'enterprise-terraform'
+            }
+
+            steps {
+                sh '''
+                    ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+
+                    aws ecr get-login-password \
+                        --region "$AWS_REGION" \
+                        --profile "$AWS_PROFILE" |
+                    docker login \
+                        --username AWS \
+                        --password-stdin "$ECR_REGISTRY"
+
+                    docker tag enterprise-product-api:1.0.0 \
+                        "$ECR_REGISTRY/$ECR_REPOSITORY:${BUILD_NUMBER}"
+
+                    docker tag enterprise-product-api:1.0.0 \
+                        "$ECR_REGISTRY/$ECR_REPOSITORY:latest"
+
+                    docker push "$ECR_REGISTRY/$ECR_REPOSITORY:${BUILD_NUMBER}"
+
+                    docker push "$ECR_REGISTRY/$ECR_REPOSITORY:latest"
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'Build, tests, SonarQube, Quality Gate, filesystem scan, Docker build and image scan completed successfully!'
+            echo 'Build, tests, SonarQube, Quality Gate, security scans, Docker build and ECR push completed successfully!'
         }
 
         failure {
