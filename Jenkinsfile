@@ -57,11 +57,38 @@ pipeline {
                 '''
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                sh '''
+                    docker build --pull --no-cache \
+                    -t enterprise-product-api:1.0.0 .
+                '''
+            }
+        }
+
+        stage('Trivy Image Security Scan') {
+            steps {
+                sh '''
+                    export TMPDIR=/var/tmp/trivy-tmp
+
+                    trivy --config "" \
+                    --cache-dir /var/cache/trivy \
+                    image \
+                    --scanners vuln \
+                    --severity HIGH,CRITICAL \
+                    --exit-code 1 \
+                    --no-progress \
+                    --skip-version-check \
+                    enterprise-product-api:1.0.0
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'Build, tests, SonarQube analysis, Quality Gate and Trivy scan completed successfully!'
+            echo 'Build, tests, SonarQube, Quality Gate, filesystem scan, Docker build and image scan completed successfully!'
         }
 
         failure {
