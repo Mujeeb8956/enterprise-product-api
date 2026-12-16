@@ -12,6 +12,16 @@ FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 
+# Upgrade vulnerable Ubuntu OS packages
+RUN apt-get update && \
+    apt-get install -y --only-upgrade \
+        libc-bin \
+        libc6 \
+        libc-gconv-modules-extra \
+        locales && \
+    rm -rf /var/lib/apt/lists/*
+
+# Create non-root application user
 RUN groupadd --system spring && \
     useradd --system --gid spring spring
 
