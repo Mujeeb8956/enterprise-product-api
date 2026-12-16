@@ -1,2 +1,5 @@
-/mvnw text eol=lf
-*.cmd text eol=crlf
+* text=auto
+*.yaml text eol=lf
+*.yml text eol=lf
+Dockerfile text eol=lf
+Jenkinsfile text eol=lf
