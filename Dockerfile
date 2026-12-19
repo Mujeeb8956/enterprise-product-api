@@ -1,4 +1,3 @@
-
 FROM maven:3.9.12-eclipse-temurin-21 AS build
 
 WORKDIR /app
@@ -14,7 +13,9 @@ WORKDIR /app
 
 # Upgrade vulnerable Ubuntu OS packages
 RUN apt-get update && \
-    apt-get install -y --only-upgrade \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade \
+        login \
+        passwd \
         libc-bin \
         libc6 \
         libc-gconv-modules-extra \
